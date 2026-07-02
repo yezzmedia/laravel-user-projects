@@ -266,8 +266,8 @@
                                                 @if ($currentUserRole === 'owner' && $member->role !== 'owner')
                                                     <select wire:change="changeMemberRole({{ $member->id }}, $event.target.value)"
                                                         class="border border-gray-300 bg-white px-2 py-1 text-xs focus:border-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white">
-                                                        @foreach ($assignableRoles as $role)
-                                                            <option value="{{ $role }}" @selected($member->role === $role)>{{ __("user-projects::ui.role_{$role}") }}</option>
+                                                        @foreach ($assignableRoles as $roleKey => $roleLabel)
+                                                            <option value="{{ $roleKey }}" @selected($member->role === $roleKey)>{{ __("user-projects::ui.role_{$roleKey}") }}</option>
                                                         @endforeach
                                                     </select>
                                                 @else
