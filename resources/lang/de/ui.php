@@ -178,4 +178,9 @@ return [
     'danger_zone_description' => 'Nicht umkehrbare Aktionen. Vorsicht ist geboten.',
     'you_have_pending_invitation' => 'Du hast eine ausstehende Einladung für dieses Projekt.',
     'leave' => 'Verlassen',
+    'page' => 'Seite',
+    'previous' => 'Zurück',
+    'next' => 'Weiter',
+    'selected' => 'ausgewählt',
+    'type' => 'Typ',
 ];

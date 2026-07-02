@@ -188,8 +188,8 @@
                             <label for="inviteRole" class="block text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ __('user-projects::ui.role') }}</label>
                             <select id="inviteRole" wire:model="inviteRole"
                                 class="mt-1 block border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white">
-                                @foreach ($assignableRoles as $role)
-                                    <option value="{{ $role }}">{{ __("user-projects::ui.role_{$role}") }}</option>
+                                @foreach ($assignableRoles as $roleKey => $roleLabel)
+                                    <option value="{{ $roleKey }}">{{ __("user-projects::ui.role_{$roleKey}") }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -336,42 +336,92 @@
         {{-- Tab: Activities --}}
         @if ($activeTab === 'activities')
             <div class="border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-900">
-                <div class="flex flex-wrap items-center gap-2 border-b border-gray-200 px-4 py-3 dark:border-gray-700">
-                    @foreach ($activityTypes as $type => $label)
-                        <button type="button" wire:click="$set('activityFilter', '{{ $type }}')"
-                            @class([
-                                'rounded-full px-3 py-1 text-xs font-medium transition-colors',
-                                'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' => $activityFilter === $type,
-                                'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600' => $activityFilter !== $type,
-                            ])
-                        >
-                            {{ $label }}
-                        </button>
-                    @endforeach
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+                    <div class="flex flex-wrap items-center gap-2">
+                        @foreach ($activityTypes as $type => $label)
+                            <button type="button" wire:click="$set('activityFilter', '{{ $type }}')"
+                                @class([
+                                    'rounded-full px-3 py-1 text-xs font-medium transition-colors',
+                                    'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300' => $activityFilter === $type,
+                                    'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600' => $activityFilter !== $type,
+                                ])
+                            >
+                                {{ $label }}
+                            </button>
+                        @endforeach
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        @if (count($selectedActivities) > 0)
+                            <span class="text-xs text-gray-500 dark:text-gray-400">{{ count($selectedActivities) }} selected</span>
+                        @endif
+                        <button type="button" wire:click="selectAllActivities" class="text-xs text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">Select All</button>
+                        <button type="button" wire:click="deselectAllActivities" class="text-xs text-gray-600 hover:text-gray-500 dark:text-gray-400">Clear</button>
+                    </div>
                 </div>
 
-                <div class="divide-y divide-gray-100 dark:divide-gray-700">
-                    @forelse ($activities as $activity)
-                        <div class="flex items-start gap-4 px-4 py-4 sm:px-6">
-                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-bold text-gray-600 dark:bg-gray-700 dark:text-gray-300">
-                                {{ strtoupper(substr($activity->user?->name ?? '?', 0, 1)) }}
-                            </span>
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-2">
-                                    <p class="text-sm font-medium text-gray-900 dark:text-white">{{ $activity->user?->name ?? __('user-projects::ui.system') }}</p>
-                                    <x-user-projects::badge class="bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300">
-                                        {{ $activity->type }}
-                                    </x-user-projects::badge>
-                                </div>
-                                <p class="mt-0.5 text-sm text-gray-600 dark:text-gray-400">{{ $activity->description }}</p>
-                                <p class="mt-0.5 text-xs text-gray-400 dark:text-gray-500">{{ $activity->created_at?->diffForHumans() }}</p>
-                            </div>
-                        </div>
-                    @empty
-                        <div class="px-4 py-8 sm:px-6">
-                            <x-user-projects::empty-state :title="__('user-projects::ui.no_activity_yet')" icon="clock" />
-                        </div>
-                    @endforelse
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <thead class="bg-gray-50 dark:bg-gray-800">
+                            <tr>
+                                <th class="w-10 px-3 py-3"></th>
+                                <th class="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ __('user-projects::ui.user') }}</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ __('user-projects::ui.type') }}</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ __('user-projects::ui.description') }}</th>
+                                <th class="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">{{ __('user-projects::ui.date') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-900">
+                            @forelse ($activities as $activity)
+                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 {{ in_array($activity->id, $selectedActivities) ? 'bg-indigo-50 dark:bg-indigo-950/20' : '' }}">
+                                    <td class="px-3 py-3">
+                                        <input type="checkbox" wire:click="toggleSelectActivity({{ $activity->id }})"
+                                            {{ in_array($activity->id, $selectedActivities) ? 'checked' : '' }}
+                                            class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-3 text-sm">{{ $activity->user?->name ?? __('user-projects::ui.system') }}</td>
+                                    <td class="whitespace-nowrap px-3 py-3">
+                                        <x-user-projects::badge class="bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                                            {{ $activity->type }}
+                                        </x-user-projects::badge>
+                                    </td>
+                                    <td class="px-3 py-3 text-sm text-gray-600 dark:text-gray-400">{{ $activity->description }}</td>
+                                    <td class="whitespace-nowrap px-3 py-3 text-sm text-gray-400 dark:text-gray-500">{{ $activity->created_at?->diffForHumans() }}</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="px-3 py-8">
+                                        <x-user-projects::empty-state :title="__('user-projects::ui.no_activity_yet')" icon="clock" />
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                {{-- Pagination --}}
+                <div class="flex items-center justify-between border-t border-gray-200 px-4 py-3 dark:border-gray-700">
+                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                        {{ __('user-projects::ui.page') }} {{ $activityPage }}
+                        @if ($totalActivities > 0)
+                            &middot; {{ $totalActivities }} {{ __('user-projects::ui.total') }}
+                        @endif
+                        @if (count($selectedActivities) > 0)
+                            &middot; {{ count($selectedActivities) }} {{ __('user-projects::ui.selected') }}
+                        @endif
+                    </p>
+                    <div class="flex gap-2">
+                        <button type="button" wire:click="previousActivityPage" @disabled($activityPage <= 1)
+                            class="inline-flex items-center gap-1 border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                            <x-user-projects::icon name="chevron-left" class="h-3 w-3" />
+                            {{ __('user-projects::ui.previous') }}
+                        </button>
+                        <button type="button" wire:click="nextActivityPage" @disabled($activities->count() < $activityPerPage)
+                            class="inline-flex items-center gap-1 border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                            {{ __('user-projects::ui.next') }}
+                            <x-user-projects::icon name="chevron-right" class="h-3 w-3" />
+                        </button>
+                    </div>
                 </div>
             </div>
         @endif

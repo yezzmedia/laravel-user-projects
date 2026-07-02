@@ -178,4 +178,9 @@ return [
     'danger_zone_description' => 'Irreversible actions. Proceed with caution.',
     'you_have_pending_invitation' => 'You have a pending invitation to join this project.',
     'leave' => 'Leave',
+    'page' => 'Page',
+    'previous' => 'Previous',
+    'next' => 'Next',
+    'selected' => 'selected',
+    'type' => 'Type',
 ];
