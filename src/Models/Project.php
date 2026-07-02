@@ -44,6 +44,11 @@ final class Project extends Model
         return $this->hasMany(ProjectActivity::class);
     }
 
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(ProjectInvitation::class);
+    }
+
     public function getPhotoUrlAttribute(): ?string
     {
         if ($this->photo_path === null) {
