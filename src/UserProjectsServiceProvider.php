@@ -20,6 +20,7 @@ use YezzMedia\UserProjects\Support\ProjectManager;
 use YezzMedia\UserProjects\Support\ProjectMemberManager;
 use YezzMedia\UserProjects\Support\ProjectNavigationManager;
 use YezzMedia\UserProjects\Support\ProjectRoleManager;
+use YezzMedia\UserProjects\Support\ProjectSidebarBuilder;
 use YezzMedia\UserProjects\Support\ProjectStatsService;
 use YezzMedia\UserProjects\Support\ProjectStoreSetup;
 
@@ -51,6 +52,7 @@ class UserProjectsServiceProvider extends PackageServiceProvider
         $this->app->singleton(ProjectStatsService::class);
         $this->app->singleton(ProjectAddonManager::class);
         $this->app->singleton(InstalledAddonRegistry::class);
+        $this->app->singleton(ProjectSidebarBuilder::class);
 
         $this->app->singleton(ProjectsDashboardWidget::class);
 
