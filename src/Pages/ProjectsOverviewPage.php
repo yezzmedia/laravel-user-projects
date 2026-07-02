@@ -57,6 +57,12 @@ final class ProjectsOverviewPage extends UserProjectsPage
 
     public string $activityFilter = '';
 
+    public int $activityPage = 1;
+
+    public int $activityPerPage = 15;
+
+    public array $selectedActivities = [];
+
     public bool $hasMoreProjects = false;
 
     public function selectProject(string $projectId): void
@@ -559,6 +565,48 @@ final class ProjectsOverviewPage extends UserProjectsPage
         $this->projectPage = 1;
     }
 
+    public function nextActivityPage(): void
+    {
+        $this->activityPage++;
+    }
+
+    public function previousActivityPage(): void
+    {
+        if ($this->activityPage > 1) {
+            $this->activityPage--;
+        }
+    }
+
+    public function toggleSelectActivity(int $activityId): void
+    {
+        if (in_array($activityId, $this->selectedActivities, true)) {
+            $this->selectedActivities = array_values(array_diff($this->selectedActivities, [$activityId]));
+        } else {
+            $this->selectedActivities[] = $activityId;
+        }
+    }
+
+    public function selectAllActivities(): void
+    {
+        $user = auth(config('user-projects.panel.guard', 'web'))->user();
+
+        if ($user === null || $this->resolvedProject === null) {
+            return;
+        }
+
+        $this->selectedActivities = ProjectActivity::query()
+            ->where('project_id', $this->resolvedProject->id)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->values()
+            ->toArray();
+    }
+
+    public function deselectAllActivities(): void
+    {
+        $this->selectedActivities = [];
+    }
+
     public function loadMoreProjects(): void
     {
         $this->projectPage++;
@@ -698,7 +746,8 @@ final class ProjectsOverviewPage extends UserProjectsPage
 
             $activities = $activityQuery
                 ->latest('created_at')
-                ->take(50)
+                ->skip(($this->activityPage - 1) * $this->activityPerPage)
+                ->take($this->activityPerPage)
                 ->get();
         }
 
@@ -737,6 +786,12 @@ final class ProjectsOverviewPage extends UserProjectsPage
                 'member_left' => __('user-projects::ui.activity_member_left_short'),
                 'member_invitation_cancelled' => __('user-projects::ui.activity_invitation_cancelled_short'),
             ],
+            'activityPage' => $this->activityPage,
+            'activityPerPage' => $this->activityPerPage,
+            'selectedActivities' => $this->selectedActivities,
+            'totalActivities' => $this->resolvedProject !== null
+                ? ProjectActivity::query()->where('project_id', $this->resolvedProject->id)->count()
+                : 0,
             'search' => $this->search,
             'sortField' => $this->sortField,
             'sortDirection' => $this->sortDirection,

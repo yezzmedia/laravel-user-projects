@@ -159,6 +159,10 @@
             'currentUserInvitation' => $pageData['currentUserInvitation'] ?? null,
             'activities' => $pageData['activities'] ?? collect(),
             'activityTypes' => $pageData['activityTypes'] ?? [],
+            'activityPage' => $pageData['activityPage'] ?? 1,
+            'activityPerPage' => $pageData['activityPerPage'] ?? 15,
+            'selectedActivities' => $pageData['selectedActivities'] ?? [],
+            'totalActivities' => $pageData['totalActivities'] ?? 0,
         ])
     @endif
 </div>
