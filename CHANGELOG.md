@@ -6,6 +6,31 @@ The format is based on Keep a Changelog and this package follows Semantic Versio
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-07-02
+
+### Added
+
+- `ProjectSidebarBuilder` service for reusable per-project sidebar navigation groups
+
+### Changed
+
+- Removed `getLayoutData()` override from `UserProjectsPage` — per-project navigation now built by `DashboardPage` via `ProjectSidebarBuilder`
+
+## [0.2.4] - 2026-07-02
+
+### Fixed
+
+- Member role dropdown translation key in project detail view
+- Activity table pagination state and methods on `ProjectsOverviewPage`
+- Missing SVG icons (chevron-left, puzzle-piece, bars-3, arrow-right-on-rectangle, clipboard-document-list)
+
+## [0.2.3] - 2026-07-02
+
+### Fixed
+
+- Restored `invitations()` HasMany relationship on `Project` model
+- Rebuilt project detail view with 5 tabs (Overview, Members, Activities, Addons, Settings)
+
 ## [0.2.0] - 2026-06-30
 
 ### Added
