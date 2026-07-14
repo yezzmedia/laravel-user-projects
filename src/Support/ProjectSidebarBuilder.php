@@ -42,13 +42,25 @@ final class ProjectSidebarBuilder
             );
 
             foreach ($addons as $addon) {
-                $items[] = new DashboardNavigationItem(
-                    label: $addon->label,
-                    url: $addon->urlFor($project),
-                    icon: 'heroicon-o-'.$addon->icon,
-                    group: $groupKey,
-                    sort: $itemSort++,
-                );
+                if ($addon->hasSubItems()) {
+                    foreach ($addon->subItems as $subItem) {
+                        $items[] = new DashboardNavigationItem(
+                            label: $subItem['label'],
+                            url: ($subItem['urlGenerator'])($project),
+                            icon: 'heroicon-o-'.$subItem['icon'],
+                            group: $groupKey,
+                            sort: $itemSort++,
+                        );
+                    }
+                } else {
+                    $items[] = new DashboardNavigationItem(
+                        label: $addon->label,
+                        url: $addon->urlFor($project),
+                        icon: 'heroicon-o-'.$addon->icon,
+                        group: $groupKey,
+                        sort: $itemSort++,
+                    );
+                }
             }
 
             $groups[$groupKey] = [

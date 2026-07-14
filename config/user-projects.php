@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 return [
 
+    'default_project_id' => env('USER_PROJECTS_DEFAULT_PROJECT_ID'),
+
     'panel' => [
         'id' => 'projects',
         'path' => 'projects',
