@@ -13,6 +13,12 @@ final class ProjectAddonManager
     /** @var array<string, ProjectAddon> */
     private array $addons = [];
 
+    /** @var array<int|string, array<string, ProjectAddon>> */
+    private array $activeCache = [];
+
+    /** @var array<int|string, array<string, bool>> */
+    private array $statusCache = [];
+
     public function register(ProjectAddon $addon): void
     {
         $this->addons[$addon->key] = $addon;
@@ -54,12 +60,20 @@ final class ProjectAddonManager
      */
     public function activeForProject(Project $project): array
     {
+        $cacheKey = $project->id;
+
+        if (isset($this->activeCache[$cacheKey])) {
+            return $this->activeCache[$cacheKey];
+        }
+
         $activeKeys = ProjectAddonActivation::query()
             ->where('project_id', $project->id)
             ->pluck('addon_key')
             ->toArray();
 
         if ($activeKeys === []) {
+            $this->activeCache[$cacheKey] = [];
+
             return [];
         }
 
@@ -71,6 +85,8 @@ final class ProjectAddonManager
             }
         }
 
+        $this->activeCache[$cacheKey] = $result;
+
         return $result;
     }
 
@@ -79,6 +95,12 @@ final class ProjectAddonManager
      */
     public function activationStatus(Project $project): array
     {
+        $cacheKey = $project->id;
+
+        if (isset($this->statusCache[$cacheKey])) {
+            return $this->statusCache[$cacheKey];
+        }
+
         $activeKeys = ProjectAddonActivation::query()
             ->where('project_id', $project->id)
             ->pluck('addon_key')
@@ -89,6 +111,8 @@ final class ProjectAddonManager
         foreach ($this->all() as $key => $addon) {
             $status[$key] = in_array($key, $activeKeys, true);
         }
+
+        $this->statusCache[$cacheKey] = $status;
 
         return $status;
     }
