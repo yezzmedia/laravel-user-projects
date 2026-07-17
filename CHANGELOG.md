@@ -6,6 +6,15 @@ The format is based on Keep a Changelog and this package follows Semantic Versio
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-07-17
+
+### Added
+
+- `blockedUrls` and `pageRedirects` arrays on `ProjectAddon` DTO for addon-based URL gating
+- Request-scoped cache in `ProjectAddonManager` for `activeForProject()` performance
+- `ResolveProject` middleware with URL blocking and redirect enforcement
+- `default_project_id` config key for fallback project resolution
+
 ## [0.2.5] - 2026-07-02
 
 ### Added
